@@ -3,7 +3,7 @@
 Baseline expression and mutation biomarker scorecards for HMS LINCS `GRmax`, with leakage-safe validation.
 Research use only; not for clinical or treatment decisions.
 
-> Named in honor of Huijun. 
+> Named in honor of Huijun — and echoing Jun (君), the anchor role in multi-component formulation design.
 
 ## What it does
 For each drug, using **untreated** CCLE expression (and optional somatic mutations) to explain measured `GRmax`:
