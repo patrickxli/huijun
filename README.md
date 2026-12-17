@@ -1,22 +1,32 @@
 # huijun
 
-Baseline expression and mutation biomarker scorecards for HMS LINCS `GRmax`, with leakage-safe validation.
+> Named in honor of Hui Jun — echoing *Jun* (君), the anchor role in multi-component design.
+
+Leakage-safe biomarker scorecards, cross-validation, and coverage/attribution analysis for HMS LINCS `GRmax` drug response, built around **transparent biological axes, strict fit-on-train/calibration discipline, and explicit statistical boundaries** rather than opaque black-box scoring.
+
 Research use only; not for clinical or treatment decisions.
 
-> Named in honor of Huijun — and echoing Jun (君), the anchor role in multi-component formulation design.
+---
 
-## What it does
-For each drug, using **untreated** CCLE expression (and optional somatic mutations) to explain measured `GRmax`:
+## Why `huijun`
 
-| Analysis | Question | Module |
+High-throughput perturbation and drug screens often blur **cytostatic growth arrest** (slowing proliferation without net cell loss) with **true cell killing (`GRmax <= cutoff`)**, or over-read raw hit counts and unadjusted p-values on small panels.
+
+`huijun` organizes screening evaluation around three complementary questions using baseline CCLE expression (and optional somatic mutations):
+
+| Analysis | Core Question | Module |
 |---|---|---|
-| **Method X** | Does a 2-D (arrest x kill) logistic scorecard, frozen on a calibration split, separate true kills and reject naive "global shift" hits? | `scorecard.py` |
-| **CV comparison** | Do `axes`, `mut`, `axes+mut` beat `prior` / single-axis baselines, tested by permutation with BH correction? | `cv.py` |
-| **Method Y** | How much population coverage does a drug combination add (inclusion-exclusion over single-agent hits)? | `combo.py` |
+| **Method X** | Does a 2-D (`arrest` × `kill`) logistic scorecard, frozen on a calibration split, separate true kills and reject naive "global shift" hits? | `scorecard.py` |
+| **CV comparison** | Do `axes`, `mut`, and `axes+mut` beat `prior` / single-axis baselines under repeated stratified CV and permutation testing with BH FDR control? | `cv.py` |
+| **Method Y** | How much population coverage does a multi-drug set achieve (inclusion-exclusion over single-agent hits vs. best single agent and pairwise overlap)? | `combo.py` |
 
-Everything that learns anything (z-scoring, quantile label cutoffs, naive threshold, model) is fitted on the calibration/training rows only.
+* **Strict leakage control**: Scaling, label cutoffs, thresholds, and models are fitted on calibration/training rows only.
+* **Mechanism & role perspective**: Separating arrest vs. kill readouts—and distinguishing broad set coverage from true marginal lift or synergy (analogous to checking whether an added component truly plays a distinct *Jun / Chen / Zuo*—anchor, complementary, or supporting—role rather than duplicating an already saturated agent)—keeps claims grounded.
 
-## Install, test, run
+---
+
+## Install, Test, and Run
+
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[test]"
@@ -30,30 +40,39 @@ huijun --gr-xlsx data/Screen20344_DrugSensitivity2.xlsx \
 # one analysis only:  --analysis method_x | cv | method_y      (default: all)
 # real Hallmark sets: --gmt h.all.vXXXX.Hs.symbols.gmt
 ```
+
 `python -m huijun ...` is equivalent.
 
-## Inputs
-- GR sheet `Data` with `Cell_Line`, `Drug Name`, `GRmax` (HMS LINCS dataset 20344 export). Duplicate rows are averaged; non-finite values dropped.
-- DepMap `Model.csv` (`ModelID`, `StrippedCellLineName`) and an expression CSV with `SYMBOL (id)` gene columns (new format uses `IsDefaultEntryForModel`).
-- Optional `OmicsSomaticMutations.csv` (`ModelID`, `HugoSymbol`, `VariantInfo`); silent variants ignored. Lines absent from this file are dropped for **all** models so rows are identical.
-- Cell-line names are matched after removing punctuation (`MDA-MB-231` = `MDAMB231`); unmatched lines are listed.
+---
 
-## Outputs (`--out-dir`, default `outputs/`)
-`features.csv`, `method_x_test_<DRUG>.csv` (per-line scores + provenance), `method_x_repeats_<DRUG>.csv`, `cv_results.csv`
-(`perm_p`, `perm_q`, `null_auc_mean`).
+## Inputs & Outputs
 
-## Reading results
-- Pooled out-of-fold AUC of a null model sits **below 0.5**; compare with `null_auc_mean` and trust `perm_q`.
-- Method X needs an **absolute** kill label (`GRmax <= --x-cutoff`, default -0.10). Cytostatic drugs without enough kills are skipped with a message; use the CV analysis (relative labels, cutoff from the training fold) for them.
-- `prob_threshold` is a user choice (recorded in the scorecard provenance), not learned.
-- `naive_global_shift` = mean |expression - pan-CCLE median| over the axis genes, a baseline analogue of a global shift.
-- Method Y is descriptive: inclusion-exclusion equals the directly counted union, and single-agent GR is not combination efficacy.
+### Inputs
+- **GR sensitivity table**: Sheet `Data` with `Cell_Line`, `Drug Name`, and `GRmax` (HMS LINCS exports). Duplicate rows are averaged; non-finite values are dropped.
+- **DepMap / CCLE tables**: `Model.csv` (`ModelID`, `StrippedCellLineName`) and expression matrix with `SYMBOL (id)` gene columns (`IsDefaultEntryForModel` supported in newer releases).
+- **Optional somatic mutations & copy number**: `OmicsSomaticMutations.csv` (`ModelID`, `HugoSymbol`, `VariantInfo`, ignoring silent variants; cell lines absent across all compared models are dropped consistently for identical row alignment) and copy-number tables (`OmicsCNGene.csv` or `OmicsCNGeneWGS.csv`).
+- **Name normalization**: Cell-line names are matched after stripping punctuation (`MDA-MB-231` = `MDAMB231`), with unmatched lines reported.
+
+### Outputs (`--out-dir`, default `outputs/`)
+`features.csv`, `method_x_test_<DRUG>.csv` (per-line scores + provenance), `method_x_repeats_<DRUG>.csv`, and `cv_results.csv` (`perm_p`, `perm_q`, `null_auc_mean`).
+
+---
+
+## Reading Results
+
+- **Null baseline & FDR**: Pooled out-of-fold AUC under a null model can sit **below 0.5**; compare against `null_auc_mean` and rely on BH-adjusted `perm_q` rather than raw p-values alone.
+- **Absolute vs. relative cutoffs**: Method X uses an **absolute** kill cutoff (`GRmax <= --x-cutoff`, default `-0.10`). Drugs dominated by cytostatic responses without enough kills are skipped with a message—use CV (relative training-fold labels) to inspect them.
+- **Provenance & global shift**: `prob_threshold` is user-specified and logged in provenance rather than learned; `naive_global_shift` (`mean |expression - pan-CCLE median|` across axis genes) serves as a baseline check against generic expression shifts.
+- **Coverage vs. synergy**: Method Y reports descriptive set coverage via inclusion-exclusion (matching direct union count); high single-agent coverage or union coverage does **not** by itself prove combination synergy or marginal lift over the strongest single agent.
+
+---
 
 ## HR+/HER2− Slice Analysis & Model Audit
 
-`tools/run_hr_her2neg_brief.py` evaluates drug response and baseline feature associations on an HR+ breast cancer slice while auditing small-sample statistical reliability, out-of-sample generalization, and readout-mechanism alignment.
+`tools/run_hr_her2neg_brief.py` runs a focused check on an HR+ breast cancer slice across `Screen20269` and `Screen20344`, pairing drug response summaries with small-sample CV, permutation/BH testing, and cross-drug comparisons.
 
 ### Running the Script
+
 Run from the repository root after installing `huijun` (override `--cn` if using `OmicsCNGeneWGS.csv`):
 
 ```bash
@@ -68,7 +87,7 @@ python tools/run_hr_her2neg_brief.py \
   --n-perm 100
 ```
 
-Outputs written to `--out-dir` include `hr_plus_features.csv`, `hr_plus_cv_results.csv`, `hr_plus_method_x_exploratory.csv`, `hr_plus_20344_grmax_matrix.csv`, `hr_plus_20344_control_summary.csv`, and `hr_plus_summary.json`.
+Generated files in `--out-dir`: `hr_plus_features.csv`, `hr_plus_cv_results.csv`, `hr_plus_method_x_exploratory.csv`, `hr_plus_20344_grmax_matrix.csv`, `hr_plus_20344_control_summary.csv`, and `hr_plus_summary.json`.
 
 ### Raw Run Results
 
@@ -112,17 +131,22 @@ Outputs written to `--out-dir` include `hr_plus_features.csv`, `hr_plus_cv_resul
   - `Palbociclib/PD0332991`: `0/4`
   - `Alpelisib/BYL719`: `0/4`
 
-### Interpretation & Caveats
-- **Multiple testing & small-$n$ fragility**: Nominal permutation `p`-values (`0.050` and `0.030`) do not survive Benjamini-Hochberg FDR control (`min perm_q = 0.371`) at `n = 10`. Treat single-test signals as hypothesis-generating rather than confirmed effects.
-- **Feature expansion & split variance**: Adding predictors on small panels can degrade out-of-sample discrimination and calibration (Everolimus `kill` vs. `axes+mut`: `0.856 -> 0.456`, `-0.400` AUC; `(Z)-4-Hydroxytamoxifen` `6/4` split: `roc_auc = 0.250`, `brier_skill = -0.345`). Union coverage over single agents also reflects set coverage rather than combination synergy or incremental lift over an already saturated top agent.
-- **Readout vs. mechanism**: A hard `GRmax <= -0.1` cutoff targets net cell loss/killing and can under-represent primarily cytostatic/growth-arrest responses (such as CDK4/6 inhibition in short-term assays), while differences in potency, selectivity, and tolerability separate in vitro killing from clinical profiles on small cell-line sets (`n = 4–11`).
+### Analysis & Takeaways
 
-## Known limits
-About 25-40 cell lines per drug means wide uncertainty; the default gene lists have ~16 genes per axis (use `--gmt`);
-P53 targets also drive arrest; baseline expression is a weak proxy for drug response (PI3K inhibitors are better
-explained by PIK3CA/PTEN status).
+- **Clinical reputation vs. hard-kill readouts (`n = 4–11`)**: In the 4-line `Screen20344` HR+ overlap under `GRmax <= -0.1`, high-profile clinical agents `Palbociclib` (CDK4/6) and `Alpelisib` (PI3Kα) both scored `0/4`, whereas `Abemaciclib` reached `1/4` and `Taselisib` reached `3/4`; in `Screen20269` (`n = 11`), mTOR inhibitors `Temsirolimus` (`11/11`) and `Everolimus` (`10/11`) showed high hit rates at this cutoff. Clinical success, tolerability, isoform selectivity, and cytostatic growth arrest vs. net cell killing do not map 1-to-1 onto a single hard `GRmax` threshold on small panels.
+- **Multiple testing & small-$n$ fragility**: Nominal `perm_p` values (`0.050` for Everolimus `kill`, `0.030` for `(Z)-4-Hydroxytamoxifen` `kill`) do not pass BH FDR control (`min perm_q = 0.371` at `n = 10`). Early signals here are exploratory leads, not settled proof.
+- **Feature bloat, split variance, and non-synergistic coverage**: Adding features to Everolimus cut CV AUC by `0.400` (`0.856 -> 0.456`), and a single `6/4` split on `(Z)-4-Hydroxytamoxifen` gave `roc_auc = 0.250` (`brier_skill = -0.345`). Likewise, a `100.0%` union with `+0.0%` lift over the top single agent highlights redundancy rather than combination synergy.
+
+---
+
+## Known Limits
+
+Small per-drug sample sizes (~25–40 lines in broader runs, and ~10–11 in the HR+ slice) carry wide uncertainty; default axis gene sets are compact (~16 genes per axis; supply `--gmt` for custom sets); p53 targets also influence arrest; and untreated baseline expression is only a partial proxy for drug response (PI3K/mTOR pathway alterations and assay readout definitions strongly shape observed patterns).
+
+---
 
 ## Layout
+
 ```text
 src/huijun/  data.py  cv.py  scorecard.py  combo.py  cli.py  __main__.py
 tests/       conftest.py (synthetic DepMap-style fixtures)  test_huijun.py
