@@ -1,6 +1,6 @@
 # huijun
 
-> Named in honor of Hui Jun — echoing *Jun* (君), the anchor role in multi-component design.\
+> Named in honor of Hui Jun — echoing *Jun* (君), the anchor role in multi-component design.
 
 
 [English](#part-1-english) · [中文](#part-2-%E4%B8%AD%E6%96%87)
@@ -193,3 +193,20 @@ huijun --gr-xlsx data/Screen20344_DrugSensitivity2.xlsx \
 
 * 验证与数据层级指南：[Data Alignment and Core Module Verification Guide](docs/data_code_test_steps.md)
 * 目录结构：`src/huijun/`（`data.py`、`cv.py`、`scorecard.py`、`combo.py`、`cli.py`、`__main__.py`）、`tests/`、`tools/`（`run_hr_her2neg_brief.py`、`prism_broad_generalization.py`、`gdsc_combos_negative_control.py`、`check_permutation_calibration.py`）。
+
+## Citation
+
+If you use `huijun` in your work, please cite release `v0.2.1.8` and its Zenodo archive:
+
+- DOI: `https://doi.org/10.5281/zenodo.25831530`
+- Repository: `https://github.com/patrickxli/huijun`
+
+```bibtex
+@software{li_huijun_2026,
+  author       = {Li, Patrick X.},
+  title        = {huijun},
+  version      = {0.2.1.8},
+  year         = {2026},
+  doi          = {10.5281/zenodo.25831530},
+  url          = {https://github.com/patrickxli/huijun}
+}
