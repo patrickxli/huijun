@@ -59,7 +59,7 @@ def build_model(spec: dict | None):
     if spec is None:
         return DummyClassifier(strategy="prior")
     # No class_weight: probabilities stay calibrated, so Brier is meaningful.
-    return Pipeline([("f", AxisZ(**spec)), ("lr", LogisticRegression(alpha=1/1.0, max_iter=1000))])
+    return Pipeline([("f", AxisZ(**spec)), ("lr", LogisticRegression(alpha=1.0, max_iter=1000))])
 
 
 def label_cutoff(gr_train: np.ndarray, mode: str, cutoff: float, q: float) -> float:

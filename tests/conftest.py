@@ -2,7 +2,19 @@ import numpy as np
 import pandas as pd
 import pytest
 
-import huijun as S
+import huijun as hj
+
+from pathlib import Path
+import sys
+
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 
 N = 40
 
@@ -17,8 +29,8 @@ def data(tmp_path_factory):
     latent_arrest = rng.normal(size=N)
     pik3ca = (rng.random(N) < 0.35).astype(int)
 
-    arrest = sorted(set(S.E2F) | set(S.G2M))
-    kill = sorted(set(S.APOP) | set(S.P53))
+    arrest = sorted(set(hj.E2F) | set(hj.G2M))
+    kill = sorted(set(hj.APOP) | set(hj.P53))
     background = [f"BG{i}" for i in range(40)]
     genes = arrest + kill + background
 
@@ -37,7 +49,7 @@ def data(tmp_path_factory):
             junk = {f"{g} ({1000 + k})": 99.0 for k, g in enumerate(genes)}
             rows.append({"": f"CDS-x{i}", "ModelID": mid, "IsDefaultEntryForModel": "No", **junk})
     pd.DataFrame(rows).to_csv(d / "expr.csv", index=False)
-    pd.DataFrame({"ModelID": ids, "StrippedCellLineName": [S.canon(n) for n in names]}).to_csv(d / "Model.csv", index=False)
+    pd.DataFrame({"ModelID": ids, "StrippedCellLineName": [hj.canon(n) for n in names]}).to_csv(d / "Model.csv", index=False)
 
     mrows = [{"ModelID": ids[i], "HugoSymbol": "PIK3CA", "VariantInfo": "MISSENSE"} for i in range(N) if pik3ca[i]]
     mrows += [{"ModelID": ids[i], "HugoSymbol": "PTEN", "VariantInfo": "SILENT"} for i in range(0, N, 3)]  # must be ignored

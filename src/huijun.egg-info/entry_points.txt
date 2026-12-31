@@ -1,2 +1,0 @@
-[console_scripts]
-huijun = huijun.cli:main

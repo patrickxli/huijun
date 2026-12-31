@@ -22,3 +22,7 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+markers = [
+    "realdata: real external datasets under data/ (opt-in)",
+    "tools: tests exercising tools/ scripts and negative controls",
+]
