@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata from this file."
+title: "huijun"
+version: 0.2.1.8
+date-released: 2026-12-31
+doi: 10.5281/zenodo.25831530
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25831530
+    description: Concept DOI for patrickxli/huijun on Zenodo
+  - type: doi
+    value: 10.5281/zenodo.25831530
+    description: Release v0.2.1.8 archive DOI on Zenodo (replace if record page shows a distinct version DOI)
+repository-code: "https://github.com/patrickxli/huijun"
+license: MIT
