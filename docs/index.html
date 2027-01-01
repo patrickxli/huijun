@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta name="google-site-verification" content="Trmbfx1EyN3gqkbs88CH5NzmGgX28-soZqXyEe4q3dk" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>huijun v0.2.1.8 — Preclinical Drug-Sensitivity Audit Package</title>
+  <meta name="description" content="MIT-licensed Python package (huijun v0.2.1.8) for auditing preclinical GR_max drug-sensitivity scorecards across CCLE/DepMap and HMS LINCS with frozen calibration, CV permutation tests, and refusal rules.">
+  <meta name="keywords" content="huijun, Python, GRmax, CCLE, DepMap, HMS LINCS, drug-sensitivity, model governance, permutation test, bioinformatics">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://patrickxli.github.io/huijun/">
+  <!-- Replace with your Google Search Console HTML tag token when verifying -->
+  <meta name="google-site-verification" content="GOOGLE_SITE_VERIFICATION_TOKEN">
+
+  <meta property="og:title" content="huijun v0.2.1.8 — Preclinical Drug-Sensitivity Audit Package">
+  <meta property="og:description" content="Audit and validation workflows for GR_max drug-sensitivity scorecards (CV, frozen Method X, Method Y coverage).">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://patrickxli.github.io/huijun/">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "huijun",
+    "version": "0.2.1.8",
+    "codeRepository": "https://github.com/patrickxli/huijun",
+    "license": "https://opensource.org/licenses/MIT",
+    "programmingLanguage": "Python",
+    "identifier": "https://doi.org/10.5281/zenodo.25831530",
+    "url": "https://patrickxli.github.io/huijun/"
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #38bdf8;
+      --border: #1f2937;
+    }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 48px 20px 72px;
+    }
+    h1 { margin: 0 0 8px; font-size: 2rem; }
+    .meta { color: var(--muted); margin-bottom: 24px; }
+    .links a {
+      display: inline-block;
+      margin-right: 16px;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .links a:hover { text-decoration: underline; }
+    h2 {
+      margin-top: 36px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      font-size: 1.25rem;
+    }
+    pre {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      overflow-x: auto;
+      font-size: 0.9rem;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .note { color: var(--muted); font-size: 0.92rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>huijun <code>v0.2.1.8</code></h1>
+    <p class="meta">
+      Audit and validation package for preclinical <code>GR_max</code> drug-sensitivity scorecards (CV permutation tests, frozen Method X, Method Y coverage). MIT License. Research use only.
+    </p>
+    <div class="links">
+      <a href="https://github.com/patrickxli/huijun">GitHub Repository</a>
+      <a href="https://doi.org/10.5281/zenodo.25831530">Zenodo DOI (10.5281/zenodo.25831530)</a>
+      <a href="https://pypi.org/project/huijun/0.2.1.8/">PyPI Package</a>
+    </div>
+
+    <h2>Installation</h2>
+    <pre><code>pip install huijun==0.2.1.8</code></pre>
+
+    <h2>CLI Usage (<code>huijun --help</code>)</h2>
+    <pre><code>usage: huijun [-h] [--gr-xlsx GR_XLSX] [--expr EXPR] [--model MODEL] [--mutations MUTATIONS] [--gmt GMT] [--mut-genes [MUT_GENES ...]]
+              [--drugs [DRUGS ...]] [--cutoff CUTOFF] [--label-mode {auto,abs,quantile}] [--quantile QUANTILE] [--folds FOLDS] [--repeats REPEATS]
+              [--n-perm N_PERM] [--seed SEED] [--analysis {all,cv,method_x,method_y}] [--x-cutoff X_CUTOFF] [--prob-threshold PROB_THRESHOLD]
+              [--naive-quantile NAIVE_QUANTILE] [--cal-fraction CAL_FRACTION] [--x-repeats X_REPEATS] [--out-dir OUT_DIR]
+
+Command line: `huijun ...` or `python -m huijun ...`.
+
+Per drug it can run Method X (frozen scorecard), a CV model comparison (prior | arrest | kill | axes | mut | axes+mut
+with permutation tests), and Method Y (coverage). Baseline CCLE expression/mutation -&gt; measured GRmax.
+
+options:
+  -h, --help            show this help message and exit
+  --gr-xlsx GR_XLSX
+  --expr EXPR
+  --model MODEL
+  --mutations MUTATIONS
+  --gmt GMT             local MSigDB Hallmark GMT (optional)
+  --mut-genes [MUT_GENES ...]
+  --drugs [DRUGS ...]
+  --cutoff CUTOFF
+  --label-mode {auto,abs,quantile}
+  --quantile QUANTILE
+  --folds FOLDS
+  --repeats REPEATS
+  --n-perm N_PERM
+  --seed SEED
+  --analysis {all,cv,method_x,method_y}
+  --x-cutoff X_CUTOFF   Method X kill cutoff (default: --cutoff)
+  --prob-threshold PROB_THRESHOLD
+  --naive-quantile NAIVE_QUANTILE
+  --cal-fraction CAL_FRACTION
+  --x-repeats X_REPEATS
+  --out-dir OUT_DIR</code></pre>
+
+    <h2>Scope &amp; Provenance</h2>
+    <p class="note">
+      Research use only; no clinical or treatment claims. Source archive:
+      <a href="https://github.com/patrickxli/huijun" style="color: var(--accent);">GitHub</a> ·
+      <a href="https://doi.org/10.5281/zenodo.25831530" style="color: var(--accent);">Zenodo</a>.
+    </p>
+  </main>
+</body>
+</html>
