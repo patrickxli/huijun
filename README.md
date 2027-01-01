@@ -9,7 +9,7 @@
 
 ## Part 1: English
 
-An **anti-leakage, falsifiability-first quantitative framework** for AI-driven drug discovery and multi-agent combination design—turning **Jun / Chen / Zuo (君臣佐使)** from poetic folklore into **testable functional-role grammar**, **frozen calibration scorecards**, and **audited coverage attribution** for HMS LINCS `GRmax` response.
+An **anti-leakage, falsifiability-first quantitative framework** for AI-driven drug discovery and multi-agent combination design—turning **Jun / Chen / Zuo (君臣佐使)** from poetic folklore into **testable functional-role grammar**, **frozen calibration scorecards**, and **audited coverage attribution** for HMS LINCS GRmax & GDSC Combos.
 
 Research use only; not for clinical or treatment decisions.
 
